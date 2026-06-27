@@ -13,6 +13,9 @@ from openai import OpenAI
 
 WIKIPEDIA_API = "https://en.wikipedia.org/w/api.php"
 TOKEN_PATTERN = re.compile(r"[A-Za-z0-9']+")
+WIKIPEDIA_HEADERS = {
+    "User-Agent": "WikipediaRAG/1.0 (https://github.com/yourusername/core-rag-application; contact: your-email@example.com)"
+}
 
 
 @dataclass(slots=True)
@@ -99,7 +102,7 @@ class WikipediaRagEngine:
             "utf8": "1",
             "srlimit": "1",
         }
-        search_response = requests.get(WIKIPEDIA_API, params=search_params, timeout=20)
+        search_response = requests.get(WIKIPEDIA_API, params=search_params, headers=WIKIPEDIA_HEADERS, timeout=20)
         search_response.raise_for_status()
         search_data = search_response.json()
         search_results = search_data.get("query", {}).get("search", [])
@@ -117,7 +120,7 @@ class WikipediaRagEngine:
             "utf8": "1",
             "redirects": "1",
         }
-        extract_response = requests.get(WIKIPEDIA_API, params=extract_params, timeout=20)
+        extract_response = requests.get(WIKIPEDIA_API, params=extract_params, headers=WIKIPEDIA_HEADERS, timeout=20)
         extract_response.raise_for_status()
         extract_data = extract_response.json()
         pages = extract_data.get("query", {}).get("pages", {})
